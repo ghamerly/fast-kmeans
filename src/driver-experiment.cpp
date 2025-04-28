@@ -48,6 +48,12 @@
 #include "heap_kmeans.h"
 #include "naive_kernel_kmeans.h"
 #include "elkan_kernel_kmeans.h"
+#include "projected_kmeans.h"
+#include "random_skip_kmeans.h"
+#include "beta_kmeans.h"
+#include "beta_hamerly_kmeans.h"
+#include "annealing_elkan_kmeans.h"
+#include "annealing_hamerly_kmeans.h"
 #include <iostream>
 #include <fstream>
 #include <iomanip>
@@ -66,6 +72,19 @@ void execute(std::string command, Kmeans *algorithm, Dataset const *x, unsigned 
         , std::vector<double> *sseHistory
         #endif
         );
+
+double getDistortion(Dataset const *x, unsigned short *assignment, Dataset *centers){
+    double result = 0.0;
+    for(int i = 0; i < x->n; i++){
+        double temp = 0;
+        for(int j = 0; j < x->d; j++){
+            temp = temp + (x->data[i * x->d + j] - centers->data[assignment[i] * x->d + j]) *
+                          (x->data[i * x->d + j] - centers->data[assignment[i] * x->d + j]);
+        }
+        result = result + temp;
+    }
+    return result / x->n;
+}
 
 int main(int argc, char **argv) {
     // The set of data points; the set of centers
@@ -230,6 +249,22 @@ int main(int argc, char **argv) {
             algorithm = new SortKmeans();
         } else if (command == "heap") {
             algorithm = new HeapKmeans();
+        } else if (command == "beta") {
+            algorithm = new BetaKmeans();
+        } else if (command == "betahamerly") {
+            algorithm = new BetaHamerlyKmeans();
+        } else if (command == "anelkan") {
+            algorithm = new AnnealingElkanKmeans();
+        } else if (command == "anhamerly") {
+            algorithm = new AnnealingHamerlyKmeans();
+        } else if (command == "projected") {
+            int redDim;
+            std::cin >> redDim;
+            algorithm = new ProjectedKmeans(redDim);
+        } else if (command == "randomskip") {
+            double perc;
+            std::cin >> perc;
+            algorithm = new RandomSkipKmeans(perc);
         } else if (command == "kernel" || command == "elkan_kernel") {
             std::string kernelType;
             std::cin >> kernelType;
@@ -281,13 +316,16 @@ int main(int argc, char **argv) {
         }
 
         if (algorithm) {
-            execute(command, algorithm, x, k, assignment, 
+            execute(command, algorithm, x, k, assignment,
                     outAssignment, outCenters,
                     xcNdx, numThreads, maxIterations, &numItersHistory
                     #ifdef MONITOR_ACCURACY
                     , &sseHistory
                     #endif
                    );
+
+            std::cout << std::fixed << "Distortion: " << getDistortion(x, outAssignment, outCenters) << std::endl;
+
             delete algorithm;
             algorithm = NULL;
         }
