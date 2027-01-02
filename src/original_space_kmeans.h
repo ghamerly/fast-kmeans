@@ -28,6 +28,8 @@ class OriginalSpaceKmeans : public Kmeans {
         virtual double pointPointInnerProduct(int x1ndx, int x2ndx) const;
         virtual double pointCenterInnerProduct(int xndx, unsigned short cndx) const;
         virtual double centerCenterInnerProduct(unsigned short c1ndx, unsigned short c2ndx) const;
+        virtual double pointCenterDist2(int x1, unsigned short cndx) const;
+        virtual double centerCenterDist2(unsigned short c1, unsigned short c2) const;
 
         virtual Dataset const *getCenters() const { return centers; }
 
@@ -48,6 +50,10 @@ class OriginalSpaceKmeans : public Kmeans {
         // row in sumNewCenters associated with its old (new) cluster. We also
         // decrement (increment) centerCount for the old (new) cluster.
         Dataset **sumNewCenters;
+
+        // Cached squared Euclidean norms for x (length n) and centers (length k).
+        double *xNorm2;
+        double *cNorm2;
 
 };
 

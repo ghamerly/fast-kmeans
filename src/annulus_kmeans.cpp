@@ -139,14 +139,14 @@ void AnnulusKmeans::initialize(Dataset const *aX, unsigned short aK, unsigned sh
 
     std::fill(guard, guard + n, 1);
     for (int i = 0; i < n; ++i) {
-        xNorm[i] = sqrt(pointPointInnerProduct(i, i));
+        xNorm[i] = sqrt(xNorm2[i]);
     }
 }
 
 void AnnulusKmeans::sort_means_by_norm() {
     // sort the centers by their norms
     for (int c1 = 0; c1 < k; ++c1) {
-        cOrder[c1].first = sqrt(centerCenterInnerProduct(c1, c1));
+        cOrder[c1].first = sqrt(cNorm2[c1]);
         cOrder[c1].second = c1;
     }
     std::sort(cOrder, cOrder + k);
