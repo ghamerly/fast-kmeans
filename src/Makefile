@@ -24,8 +24,8 @@ CPPFLAGS += -std=c++11
 # Enable code profiling
 #CPPFLAGS += -pg
 
-# Source files for libkmeans, excluding files for Python module
-LIBSRC = $(shell ls *.cpp | grep -v driver | grep -v fastkmeans | grep -v py)
+# Source files for libkmeans, excluding files for Python module and tests
+LIBSRC = $(shell ls *.cpp | grep -v driver | grep -v fastkmeans | grep -v py | grep -v '^test_')
 LIBOBJS = $(LIBSRC:.cpp=.o)
 
 KMEANSLIBRARY = libkmeans.a
@@ -41,11 +41,17 @@ driver-experiment: $(KMEANSLIBRARY) driver-experiment.o
 driver-standalone: $(KMEANSLIBRARY) driver-standalone.o
 	g++ -L . $(CPPFLAGS) $(LDFLAGS) driver-standalone.o -o driver-standalone -lkmeans
 
+test-original-space: $(KMEANSLIBRARY) test_original_space.o
+	g++ -L . $(CPPFLAGS) $(LDFLAGS) test_original_space.o -o test-original-space -lkmeans
+
+test: test-original-space
+	./test-original-space
+
 python-module: $(KMEANSLIBRARY)
 	cd python-bindings && python3 setup.py build_ext --inplace
 
-.PHONY: clean all
+.PHONY: clean all test
 
 clean:
-	rm -f $(KMEANSLIBRARY) driver-experiment driver-standalone *.o gmon.out python-bindings/fastkmeans.*.so
+	rm -f $(KMEANSLIBRARY) driver-experiment driver-standalone test-original-space *.o gmon.out python-bindings/fastkmeans.*.so
 	rm -rf python-bindings/build/
